@@ -1,20 +1,33 @@
 const OWNER_WA = "249128894333";
+const API = "https://script.google.com/macros/s/AKfycbw_Nh8IX5fycOk1ZP3zlTdSTlNayYWelqhMgsaDyoGy23vBzoDGP5kRJlKuY8IjdMAj/exec";
 const grid = document.getElementById("grid");
 const empty = document.getElementById("empty");
 const cats = document.getElementById("cats");
-const UKEY = "souq_users_v1", SKEY = "souq_session_v1", LKEY = "souq_listings_v1";
+const SKEY = "souq_session_v1";
 let activeCat = "الكل";
+let serverListings = [];
 
-/* ---------- تخزين ---------- */
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+/* ---------- خادم سوق ---------- */
+async function apiPost(data){
+  try {
+    const r = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(data), redirect:"follow"});
+    return await r.json();
+  } catch (e) { return {ok:false, error:"network"}; }
+}
+async function apiListings(){
+  try {
+    const r = await fetch(API + "?action=listings", {redirect:"follow"});
+    const j = await r.json();
+    return j && j.ok ? (j.listings || []) : [];
+  } catch (e) { return []; }
+}
+function saveSession(u){ try { localStorage.setItem(SKEY, JSON.stringify(u)); } catch(e){} }
+function currentUser(){ try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch(e){ return null; } }
+function clearSession(){ localStorage.removeItem(SKEY); }
+
 async function hash(txt){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-}
-function currentUser(){
-  const id = load(SKEY, null);
-  return id ? load(UKEY, []).find(u => u.id === id) || null : null;
 }
 
 /* ---------- عناصر ---------- */
@@ -47,10 +60,10 @@ function card(s){
 }
 
 /* ---------- العرض ---------- */
-function allShops(){ return [...SHOPS, ...load(LKEY, [])]; }
+function allShops(){ return [...SHOPS, ...serverListings]; }
 function renderCats(){
-  const CATS = ["الكل", ...Array.from(new Set(allShops().map(s => s.cat)))];
-  cats.innerHTML = CATS.map(c => `<button class="chip${c===activeCat?' on':''}" data-cat="${c}">${c}</button>`).join("");
+  const list = ["الكل", ...Array.from(new Set(allShops().map(s => s.cat)))];
+  cats.innerHTML = list.map(c => `<button class="chip${c===activeCat?' on':''}" data-cat="${c}">${c}</button>`).join("");
 }
 function render(){
   const q = (document.getElementById("q").value || "").trim();
@@ -82,7 +95,7 @@ function refreshAuthUI(){
 }
 authBtn.onclick = () => {
   const u = currentUser();
-  if (u && confirm("تسجيل الخروج؟")) { localStorage.removeItem(SKEY); refreshAuthUI(); render(); return; }
+  if (u && confirm("تسجيل الخروج؟")) { clearSession(); refreshAuthUI(); render(); return; }
   if (!u) { authMsg.textContent = ""; authModal.hidden = false; }
 };
 document.getElementById("aClose").onclick = () => authModal.hidden = true;
@@ -99,11 +112,14 @@ document.getElementById("tabLog").onclick = () => {
 regForm.addEventListener("submit", async e => {
   e.preventDefault();
   const f = new FormData(regForm), g = k => (f.get(k) || "").trim();
-  const users = load(UKEY, []);
   const phone = g("phone").replace(/[^0-9+]/g, "");
-  if (users.some(u => u.phone === phone)) { authMsg.textContent = "الرقم مسجّل من قبل، سجّل الدخول."; return; }
-  const user = { id: "u" + Date.now(), role: g("role"), name: g("name"), phone, hash: await hash(g("pass")) };
-  users.push(user); save(UKEY, users); save(SKEY, user.id);
+  authMsg.textContent = "جاري التسجيل…";
+  const res = await apiPost({action:"register", name:g("name"), phone, role:g("role"), hash: await hash(g("pass"))});
+  if (!res.ok) {
+    authMsg.textContent = res.error === "duplicate" ? "الرقم مسجّل من قبل، سجّل الدخول." : "ما قدرنا نسجّل الحساب، جرّب تاني.";
+    return;
+  }
+  saveSession(res.user);
   authMsg.textContent = "تم إنشاء الحساب.";
   authModal.hidden = true; refreshAuthUI(); render();
 });
@@ -112,10 +128,11 @@ logForm.addEventListener("submit", async e => {
   e.preventDefault();
   const f = new FormData(logForm), g = k => (f.get(k) || "").trim();
   const phone = g("phone").replace(/[^0-9+]/g, "");
-  const h = await hash(g("pass"));
-  const u = load(UKEY, []).find(x => x.phone === phone && x.hash === h);
-  if (!u) { authMsg.textContent = "الرقم أو كلمة السر غلط."; return; }
-  save(SKEY, u.id); authMsg.textContent = "أهلًا " + u.name;
+  authMsg.textContent = "جاري الدخول…";
+  const res = await apiPost({action:"login", phone, hash: await hash(g("pass"))});
+  if (!res.ok) { authMsg.textContent = "الرقم أو كلمة السر غلط."; return; }
+  saveSession(res.user);
+  authMsg.textContent = "أهلًا " + res.user.name;
   authModal.hidden = true; refreshAuthUI(); render();
 });
 
@@ -128,32 +145,38 @@ document.getElementById("addBtn").onclick = () => {
 };
 document.getElementById("closeBtn").onclick = () => addModal.hidden = true;
 addModal.addEventListener("click", e => { if (e.target === addModal) addModal.hidden = true; });
-document.getElementById("addForm").addEventListener("submit", e => {
+document.getElementById("addForm").addEventListener("submit", async e => {
   e.preventDefault();
   const u = currentUser(); if (!u) return;
   const f = new FormData(e.target), g = k => (f.get(k) || "").trim();
-  const list = load(LKEY, []);
-  list.push({
-    id: "l" + Date.now(), ownerId: u.id, seller: g("seller") || u.name, phone: g("phone") || u.phone,
-    wa: (g("phone") || u.phone), title: g("title"), price: g("price"), cat: g("cat") || "أخرى",
+  const listing = {
+    ownerId: u.id, seller: g("seller") || u.name, phone: g("phone") || u.phone,
+    title: g("title"), price: g("price"), cat: g("cat") || "أخرى",
     desc: g("desc"), media: g("media"), pay: g("pay"), deliver: g("deliver"), city: g("city") || "الدامر",
-    emoji: "🛍️", theme: "amber", rating: "جديد"
-  });
-  save(LKEY, list);
+    emoji: "🛍️"
+  };
+  await apiPost({action:"addListing", listing});
   const msg =
 `طلب فتح نافذة في سوق
-البائع: ${g("seller") || u.name}
-الواتساب: ${g("phone") || u.phone}
-المنتج: ${g("title")}
-السعر: ${g("price")}
-القسم: ${g("cat")}
-الوصف: ${g("desc")}
-الصورة/الفيديو: ${g("media")}
-الدفع: ${g("pay")}
-التوصيل: ${g("deliver")}
-المدينة: ${g("city")}`;
+البائع: ${listing.seller}
+الواتساب: ${listing.phone}
+المنتج: ${listing.title}
+السعر: ${listing.price}
+القسم: ${listing.cat}
+الوصف: ${listing.desc}
+الصورة/الفيديو: ${listing.media}
+الدفع: ${listing.pay}
+التوصيل: ${listing.deliver}
+المدينة: ${listing.city}`;
   window.open(waLink(OWNER_WA, msg), "_blank");
-  addModal.hidden = true; renderCats(); render();
+  addModal.hidden = true;
+  serverListings = await apiListings();
+  renderCats(); render();
 });
 
-refreshAuthUI(); renderCats(); render();
+async function init(){
+  refreshAuthUI(); renderCats(); render();
+  serverListings = await apiListings();
+  renderCats(); render();
+}
+init();
