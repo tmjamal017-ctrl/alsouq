@@ -16,7 +16,7 @@ a{color:var(--gold)}
 .brand h1{margin:0;font-size:30px;letter-spacing:1px;color:var(--gold);text-shadow:0 2px 14px rgba(255,180,60,.35)}
 .tag{color:var(--muted);font-size:13px}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#q{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#20160e;color:var(--txt);min-width:230px;font-size:15px}
+#q{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#20160e;color:var(--txt);min-width:200px;font-size:15px}
 .btn{border:0;border-radius:12px;padding:11px 16px;font-size:15px;cursor:pointer;font-family:inherit}
 .btn.primary{background:linear-gradient(180deg,#ffd36b,#e0a52a);color:#2a1c05;font-weight:700;box-shadow:0 4px 18px rgba(255,180,60,.25)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
@@ -57,3 +57,9 @@ a{color:var(--gold)}
 #addForm{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 #addForm label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
 #addForm input,#addForm textarea,#addForm select{font-family:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#1c130c;color:var(--txt)}
+.tabs{display:flex;gap:8px;margin:10px 0}
+#regForm,#logForm{display:flex;flex-direction:column;gap:8px}
+#regForm label,#logForm label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
+#regForm input,#regForm select,#logForm input{font-family:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#1c130c;color:var(--txt)}
+.who{font-size:13px;color:var(--gold)}
+.mine{border-color:var(--gold)}

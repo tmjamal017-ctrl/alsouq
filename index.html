@@ -17,6 +17,7 @@
     </div>
     <div class="tools">
       <input id="q" type="search" placeholder="دوّر على منتج أو بائع…" aria-label="بحث">
+      <button class="btn ghost" id="authBtn">دخول / تسجيل</button>
       <button class="btn primary" id="addBtn">افتح نافذتك</button>
     </div>
   </div>
@@ -64,6 +65,37 @@
       </label>
       <button class="btn primary" type="submit">أرسل للمراجعة عبر واتساب</button>
     </form>
+  </div>
+</div>
+
+<!-- نموذج التسجيل والدخول -->
+<div class="modal" id="authModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+    <button class="close" id="aClose" aria-label="إغلاق">×</button>
+    <h3 id="aTitle">حساب في سوق</h3>
+    <p class="small">الحساب يُحفظ على جهازك فقط في هذه النسخة (بلا سيرفر بعد).</p>
+    <div class="tabs">
+      <button class="chip on" id="tabReg" type="button">تسجيل جديد</button>
+      <button class="chip" id="tabLog" type="button">دخول</button>
+    </div>
+    <form id="regForm">
+      <label>نوع الحساب
+        <select name="role" id="roleSel">
+          <option value="buyer">مشتري</option>
+          <option value="seller">بائع</option>
+        </select>
+      </label>
+      <label>الاسم <input name="name" required maxlength="60"></label>
+      <label>رقم الواتساب <input name="phone" required inputmode="tel" placeholder="+249…"></label>
+      <label>كلمة السر <input name="pass" type="password" required minlength="4"></label>
+      <button class="btn primary" type="submit">إنشاء الحساب</button>
+    </form>
+    <form id="logForm" hidden>
+      <label>رقم الواتساب <input name="phone" required inputmode="tel" placeholder="+249…"></label>
+      <label>كلمة السر <input name="pass" type="password" required minlength="4"></label>
+      <button class="btn primary" type="submit">دخول</button>
+    </form>
+    <p class="small" id="authMsg" role="status"></p>
   </div>
 </div>
 
