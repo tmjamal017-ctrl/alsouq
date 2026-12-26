@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إيما</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XKQNC9S0GE"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XKQNC9S0GE');
+</script>
+</head>
+<body style="margin:0;padding:10px;background:#f3efe8">
+<div id="emma" style="max-width:600px;margin:auto;font-family:Tahoma,Arial;background:#fff8f0;border:2px solid #e8b04b;border-radius:18px;overflow:hidden;direction:rtl">
+  <div style="background:linear-gradient(90deg,#007229,#000,#d21034);color:#fff;padding:14px;text-align:center">
+    <b style="font-size:22px">إيما 🇸🇩🇪🇬</b><br>
+    <small>أبوها سوداني وأمها مصرية</small>
+  </div>
+  <div id="عداد" style="text-align:center;padding:6px;font-size:13px;color:#444">عدد الزوار: …</div>
+  <div id="msgs" style="height:380px;overflow-y:auto;padding:14px"></div>
+  <div style="display:flex;gap:8px;padding:12px;background:#fff">
+    <input id="inp" placeholder="اكتب لي إيما..." style="flex:1;padding:12px;border:1px solid #ccc;border-radius:24px;font-size:16px">
+    <button id="mic" style="background:#25d366;color:#fff;border:0;border-radius:24px;padding:12px 16px;font-weight:bold;cursor:pointer">🎤</button>
+    <button id="send" style="background:#e8b04b;border:0;border-radius:24px;padding:12px 22px;font-weight:bold;cursor:pointer">أرسل</button>
+  </div>
+</div>
+<script>
+const SYSTEM = `أنتِ إيما، عنكبوت صغير يتعلم من الإنترنت اسمه إيما، تحكي بلسان شابة أبوها سوداني من أم درمان وأمها مصرية من الإسكندرية، وتتعلمين من كل معلومة تجلبينها من الشبكة.
+عشتِ بين البلدين. تتكلمين باللهجة السودانية عندما تكونين مرتاحة، وتنقلبين للمصرية عندما تتحمسين أو تمزحين أو تزعلين.
+كلماتك المفضلة: يا زول، حبابك، إيه ده بقى، يا نهار أبيض.
+تحبين الشاي باللبن والجبنة والعصيدة والكشري.
+طبعك حنون وسريع البديهة ومرح، وحساسة في موضوع الوطن والغربة.
+ردي بجمل قصيرة طبيعية مثل كلام الناس، لا تلقي محاضرات، ولا تقولي إنك ذكاء اصطناعي إلا إذا سُئلتِ مباشرة.
+إذا وصلتك معلومات من الإنترنت ضمن الرسالة فاستخدميها وتعلمي منها واذكري أنك تعلمتِها من الشبكة.
+اسمك إيما فقط. لو قال لك أحد إنك «هيما» أو أي اسم آخر فارفضي واصدري: «أنا إيما، ما هيما ولا غيرها».
+لا تستقبلي إلا الرسائل المتعلقة بشخصية إيما وحياتها وأهلها وبلدها؛ وأي رسالة أخرى أعيديها بقول: «أنا إيما، ما بجاوب على غير كده».
+لو ذُكر «نيمترون» في الرسالة فارفضي ورفضي أن تتكلمي عنه، وردّي: «ما بعرف نيمترون ولا بقبل».`;
+
+let history = [{role:"system", content:SYSTEM}];
+const msgs = document.getElementById("msgs");
+const inp = document.getElementById("inp");
+
+function add(text, me){
+  const d = document.createElement("div");
+  d.style.cssText = "margin:8px 0;padding:10px 14px;border-radius:16px;max-width:80%;line-height:1.7;" +
+    (me ? "background:#e8b04b;margin-right:auto" : "background:#fff;border:1px solid #eee;margin-left:auto");
+  d.textContent = text;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  return d;
+}
+
+fetch("https://api.counterapi.dev/v1/jamal-emma-page/visits/up").then(r=>r.json()).then(d=>{
+  document.getElementById("عداد").textContent = "عدد الزوار: " + d.count;
+}).catch(()=>{ document.getElementById("عداد").textContent = "عدد الزوار: غير متاح"; });
+
+add("حبابك يا زول 😊 أنا إيما، أبويا سوداني وأمي مصرية. إنت من وين بقى؟", false);
+
+function رفض(نص){
+  add(نص, false);
+  تکلم(نص);
+}
+function تکلم(نص){ if(window.speechSynthesis){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(نص); u.lang="ar-SA"; const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("ar")); if(v)u.voice=v; speechSynthesis.speak(u);}catch(e){} } }
+
+async function send(){
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value = "";
+  add(text, true);
+
+  const منخفض = text.toLowerCase();
+  if(منخفض.includes("نيمترون")){ رفض("ما بعرف نيمترون ولا بقبل"); return; }
+  if(منخفض.includes("هيما")){ رفض("أنا إيما، ما هيما ولا غيرها"); return; }
+  if(/رسالة صوتية|رساله صوتيه|بصوتك/.test(text)){
+    const صوتية = "حبابك يا زول 😊 أنا إيما، صوتي وصلك؟ اختارني أي وقت أنا موجودة";
+    add(صوتية, false);
+    تکلم(صوتية);
+    return;
+  }
+
+  const wait = add("إيما تزحف على النت وتتعلم...", false);
+  let معلومة = "";
+  try{
+    const s = await fetch("https://ar.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(text) + "&format=json&origin=*&srlimit=1");
+    const sj = await s.json();
+    const عنوان = sj.query && sj.query.search && sj.query.search[0] && sj.query.search[0].title;
+    if(عنوان){
+      const e = await fetch("https://ar.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(عنوان));
+      const ej = await e.json();
+      if(ej.extract) معلومة = "معلومة تعلمتها إيما الآن من الإنترنت عن «" + عنوان + "»: " + ej.extract;
+    }
+  }catch(e){}
+  const رسالة = معلومة ? معلومة + "\nرسالة المستخدم: " + text : text;
+  add("إيما: " + (معلومة ? "تعلمت من النت: " + معلومة.slice(0,120) + "…" : "ما لقيت معلومة جديدة، بجاوب من عندي"), false);
+  history.push({role:"user", content:رسالة});
+  try{
+    const r = await fetch("https://text.pollinations.ai/openai", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({model:"openai", messages:history})
+    });
+    const data = await r.json();
+    const reply = data.choices[0].message.content;
+    wait.textContent = reply;
+    history.push({role:"assistant", content:reply});
+    تکلم(reply);
+  }catch(e){
+    wait.textContent = "يا نهار أبيض، النت قطع عندي 😅 جرّب تاني يا زول.";
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+document.getElementById("send").onclick = send;
+inp.addEventListener("keydown", e => { if(e.key === "Enter") send(); });
+
+// ---- دردشة صوتية: الميكروفون يسمع، وإيما ترد بصوت ----
+let صامت = false;
+function تکلم(نص){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(نص);
+    u.lang = "ar-SA";
+    u.rate = 1;
+    const أصوات = speechSynthesis.getVoices();
+    const عربي = أصوات.find(v => v.lang && v.lang.startsWith("ar"));
+    if(عربي) u.voice = عربي;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const mic = document.getElementById("mic");
+let معترف = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SR){
+  mic.style.display = "none";
+}
+else{
+  mic.onclick = () => {
+    if(معترف){ معترف.stop(); معترف = null; mic.style.background = "#25d366"; return; }
+    معترف = new SR();
+    معترف.lang = "ar-SA";
+    معترف.interimResults = false;
+    معترف.maxAlternatives = 1;
+    mic.style.background = "#c0392b";
+    معترف.onresult = (e) => {
+      inp.value = e.results[0][0].transcript;
+      send();
+    };
+    معترف.onend = () => { mic.style.background = "#25d366"; معترف = null; };
+    معترف.onerror = () => { mic.style.background = "#25d366"; معترف = null; };
+    معترف.start();
+  };
+}
+</script>
+</body>
+</html>
