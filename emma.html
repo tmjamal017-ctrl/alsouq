@@ -52,8 +52,8 @@ function add(text, me){
   return d;
 }
 
-fetch("https://api.counterapi.dev/v1/jamal-emma-page/visits/up").then(r=>r.json()).then(d=>{
-  document.getElementById("عداد").textContent = "عدد الزوار: " + d.count;
+fetch("https://abacus.jasoncameron.dev/hit/jamal-emma/visits").then(r=>r.json()).then(d=>{
+  document.getElementById("عداد").textContent = "عدد الزوار: " + d.value;
 }).catch(()=>{ document.getElementById("عداد").textContent = "عدد الزوار: غير متاح"; });
 
 add("حبابك يا زول 😊 أنا إيما، أبويا سوداني وأمي مصرية. إنت من وين بقى؟", false);
